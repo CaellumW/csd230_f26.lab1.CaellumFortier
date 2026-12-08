@@ -2,64 +2,33 @@ package csd230.lab1.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.MappedSuperclass;
 
-@MappedSuperclass
+@Entity
 public abstract class PublicationEntity extends ProductEntity {
-    @Column(name = "title")
     private String title;
-    @Column(name = "copies")
+    @Column(name = "pub_price")
+    private Double price; // Capital 'D' Double
     private Integer copies;
+    public PublicationEntity() {}
+    public PublicationEntity(String t, Double p, Integer c) { this.title = t; this.price = p; this.copies = c; }
 
-    public PublicationEntity() {
+    @Override public void sellItem() {
+        if (copies > 0) { copies--; System.out.println("Sold '" + title + "'. Remaining copies: " + copies); }
+        else { System.out.println("Cannot sell '" + title + "'. Out of stock."); }
     }
+    public Double getPrice() { return price; }
+    public void setPrice(Double p) { this.price = p; }
 
-    public PublicationEntity(String title, Double price, Integer copies) {
-        this.title = title;
-        super.setPrice(price);
-        this.copies = copies;
-    }
-
-    @Override
-    public void sellItem() {
-        if (copies > 0) {
-            copies--;
-            System.out.println("Sold '" + title + "'. Remaining copies: " + copies);
-        } else {
-            System.out.println("Cannot sell '" + title + "'. Out of stock.");
-        }
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String t) {
-        this.title = t;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String t) { this.title = t; }
 
     public Integer getCopies() {
         return copies;
     }
 
-//    @Override
-//    public double getPrice() {
-//        return super.getPrice();
-//    }
-//    @Override
-//    public void setPrice(double price) {
-//        super.setPrice(price);
-//    }
-
-    public void setCopies(Integer c) {
-        this.copies = c;
+    public void setCopies(Integer copies) {
+        this.copies = copies;
     }
 
-    @Override
-    public String toString() {
-        return "PublicationEntity{" +
-                "title='" + title + '\'' +
-                ", copies=" + copies +
-                "} " + super.toString();
-    }
+    @Override public String toString() { return "Pub{title='" + title + "', price=" + price + ", copies=" + copies + "}"; }
 }

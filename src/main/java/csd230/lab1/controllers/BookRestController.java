@@ -1,75 +1,71 @@
 package csd230.lab1.controllers;
+
 import csd230.lab1.entities.BookEntity;
 import csd230.lab1.repositories.BookEntityRepository;
-import csd230.lab1.controllers.BookNotFoundException.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
-
+@Tag(name = "Book REST API", description = "JSON API for managing books")
 @RestController
 @RequestMapping("/api/rest/books")
-@Tag(name = "Books", description = "Operations for managing books! =)")
+@CrossOrigin(origins = "*")
 public class BookRestController {
-    @Autowired
-    private BookEntityRepository bookRepository;
+    private final BookEntityRepository repository;
+
+    public BookRestController(BookEntityRepository repository) {
+        this.repository = repository;
+    }
 
     @GetMapping
-    @Operation(description = "Retrieves all books")
-    @ApiResponse(responseCode = "200", description = "All books found")
-    @ApiResponse(responseCode = "404", description = "Books not able to be found")
-    public List<BookEntity> getAllBooks() {
-        return bookRepository.findAll();
+    @Operation(summary = "List books", description = "Returns all books")
+    @ApiResponse(responseCode = "200", description = "Books returned")
+    public List<BookEntity> all() {
+        return repository.findAll();
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a book", description = "Creates a book from the supplied JSON")
+    @ApiResponse(responseCode = "200", description = "Book created")
+    public BookEntity newBook(@RequestBody BookEntity newBook) {
+        return repository.save(newBook);
     }
 
     @GetMapping("/{id}")
-    @Operation(description = "Finds a specific book by its ID")
-    @ApiResponse(responseCode = "200", description = "Book found!")
+    @Operation(summary = "Get a book", description = "Returns a book by ID")
+    @ApiResponse(responseCode = "200", description = "Book returned")
     @ApiResponse(responseCode = "404", description = "Book not found")
-    public ResponseEntity<BookEntity> getBookById(@PathVariable Long id) {
-        return bookRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElseThrow(() -> new BookNotFoundException(id));
-    }
-
-    @PostMapping("/add")
-    @Operation(description = "Adds a *pre made* book object")
-    @ApiResponse(responseCode = "200", description = "Book added")
-    public BookEntity addBook(@RequestBody BookEntity book) {
-        return bookRepository.save(book);
+    public BookEntity one(@PathVariable Long id) {
+        return repository.findById(id).orElseThrow(() -> new BookNotFoundException(id));
     }
 
     @PutMapping("/{id}")
-    @Operation(description = "Updates and existing book with new information")
-    @ApiResponse(responseCode = "200", description = "Book successfully updates")
-    public ResponseEntity<BookEntity> updateBook(
-            @PathVariable Long id,
-            @RequestBody BookEntity updatedBook) {
-
-        return bookRepository.findById(id)
+    @Operation(summary = "Replace a book", description = "Replaces an existing book")
+    @ApiResponse(responseCode = "200", description = "Book replaced")
+    @ApiResponse(responseCode = "404", description = "Book not found")
+    public BookEntity replaceBook(@RequestBody BookEntity newBook, @PathVariable Long id) {
+        return repository.findById(id)
                 .map(book -> {
-                    book.setTitle(updatedBook.getTitle());
-                    book.setPrice(updatedBook.getPrice());
-                    book.setAuthor(updatedBook.getAuthor());
-                    book.setCopies(updatedBook.getCopies());
-                    return ResponseEntity.ok(bookRepository.save(book));
+                    book.setTitle(newBook.getTitle());
+                    book.setAuthor(newBook.getAuthor());
+                    book.setPrice(newBook.getPrice());
+                    book.setCopies(newBook.getCopies());
+                    book.setIsbn(newBook.getIsbn());
+                    return repository.save(book);
                 })
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
     @DeleteMapping("/{id}")
-    @Operation(description = "Deletes a specific book using its ID")
-    @ApiResponse(responseCode = "200", description = "Book deleted.")
-    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
-        if (!bookRepository.existsById(id)) {
+    @Operation(summary = "Delete a book", description = "Deletes the book with the supplied ID")
+    @ApiResponse(responseCode = "200", description = "Book deleted")
+    @ApiResponse(responseCode = "404", description = "Book not found")
+    public void deleteBook(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
             throw new BookNotFoundException(id);
         }
-
-        bookRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        repository.deleteById(id);
     }
 }

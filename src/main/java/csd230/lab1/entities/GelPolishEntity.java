@@ -1,6 +1,7 @@
 package csd230.lab1.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 
 @Entity
 public abstract class GelPolishEntity extends ProductEntity{
@@ -10,6 +11,8 @@ public abstract class GelPolishEntity extends ProductEntity{
     private String shadeName;
     @Column(name = "gel_type")
     private String gelType;
+    @Column(name = "price")
+    private Double price;
 
     @Override
     public void sellItem() {
@@ -55,10 +58,20 @@ public abstract class GelPolishEntity extends ProductEntity{
     }
 
     @Override
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    @Override
     public String toString() {
         return "GelPolishEntity{" +
                 "stock=" + stock +
                 ", shadeName='" + shadeName + '\'' +
                 "} " + super.toString();
     }
+
 }

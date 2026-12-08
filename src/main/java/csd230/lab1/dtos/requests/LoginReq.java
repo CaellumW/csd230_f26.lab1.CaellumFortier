@@ -1,6 +1,5 @@
 package csd230.lab1.dtos.requests;
 
-
 public class LoginReq {
     private String username;
     private String password;
@@ -31,3 +30,4 @@ public class LoginReq {
         this.password = password;
     }
 }
+

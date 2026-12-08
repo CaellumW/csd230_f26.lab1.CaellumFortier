@@ -1,21 +1,11 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Shopping Cart</title>
-    https://cdn.tailwindcss.comscript>
 </head>
 <body>
 <h1>Your Shopping Cart</h1>
 
-<div style="float:right">
-    <!-- Display logged in user -->
-    Logged in as: <span sec:authentication="name">User</span>
-
-    <!-- Logout Form (Must be POST for security) -->
-    <form th:action="@{/logout}" method="post" style="display:inline;">
-        <input type="submit" value="Sign Out"/>
-    </form>
-</div>
 
 <div th:if="${cart.products.empty}">
     <p>Your cart is empty.</p>
@@ -34,15 +24,19 @@
     <tbody>
     <tr th:each="product : ${cart.products}">
         <td>
+            <!-- 1. Handle Books/Magazines (they extend PublicationEntity which has 'title') -->
+            <!-- T(...) is used to reference the specific class type for checking -->
             <span th:if="${product instanceof T(csd230.lab1.entities.PublicationEntity)}"
                   th:text="${product.title}"></span>
 
 
+            <!-- 2. Handle Tickets (they have 'description') -->
             <span th:if="${product instanceof T(csd230.lab1.entities.TicketEntity)}"
                   th:text="${product.description}"></span>
         </td>
 
 
+        <!-- Use the new helper method we added to ProductEntity -->
         <td th:text="${product.productType}"></td>
 
 
@@ -56,10 +50,13 @@
 
 
 <br/>
+
+<form th:unless="${cart.products.empty}" th:action="@{/cart/checkout}" method="post">
+    <button type="submit">Checkout</button>
+</form>
+
 <p>
     <a th:href="@{/books}">Continue Shopping</a>
-    <a th:href="@{/checkout/cartId}">Checkout</a>
 </p>
-
 </body>
 </html>

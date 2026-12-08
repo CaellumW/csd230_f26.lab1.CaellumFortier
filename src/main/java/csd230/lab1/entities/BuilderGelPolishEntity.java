@@ -6,7 +6,7 @@ import jakarta.persistence.Entity;
 
 @Entity
 @DiscriminatorValue("BUILDER_GEL")
-public class BuilderGelPolishEntity extends GelPolishEntity{
+public abstract class BuilderGelPolishEntity extends GelPolishEntity{
     @Column(name = "consistency")
     private String consistency;
 
@@ -23,7 +23,7 @@ public class BuilderGelPolishEntity extends GelPolishEntity{
     }
 
     public void setConsistency(String consistency) {
-        this.consistency = consistency;
+
     }
 
     @Override
@@ -31,5 +31,9 @@ public class BuilderGelPolishEntity extends GelPolishEntity{
         return "BuilderGelPolishEntity{" +
                 "consistency='" + consistency + '\'' +
                 "} " + super.toString();
+    }
+
+
+    public void setPrice(Double price) {
     }
 }

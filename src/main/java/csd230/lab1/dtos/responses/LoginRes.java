@@ -1,4 +1,5 @@
 package csd230.lab1.dtos.responses;
+
 public class LoginRes {
     private String username;
     private String token;

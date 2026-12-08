@@ -32,3 +32,4 @@ public class ErrorRes {
         this.message = message;
     }
 }
+

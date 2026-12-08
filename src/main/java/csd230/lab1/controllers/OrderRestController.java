@@ -1,79 +1,68 @@
 package csd230.lab1.controllers;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import csd230.lab1.entities.OrderEntity;
-import csd230.lab1.repositories.CartEntityRepository;
 import csd230.lab1.repositories.OrderEntityRepository;
-import csd230.lab1.repositories.PublicationEntityRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+@Tag(name = "Orders REST API", description = "JSON API for managing orders")
 @RestController
 @RequestMapping("/api/rest/orders")
-@Tag(name = "Orders", description = "Operations for managing orders! =)")
 public class OrderRestController {
-    @Autowired
-    private OrderEntityRepository orderRepository;
-    @Autowired
-    private CartEntityRepository cartRepository;
-    @Autowired
-    private PublicationEntityRepository publicationRepository;
+    private final OrderEntityRepository repository;
+
+    public OrderRestController(OrderEntityRepository repository) {
+        this.repository = repository;
+    }
 
     @GetMapping
-    @Operation(description = "Retrieves all orders")
-    @ApiResponse(responseCode = "200", description = "All orders found")
-    public List<OrderEntity> getAllOrders() {
-        return orderRepository.findAll();
+    @Operation(summary = "List orders")
+    @ApiResponse(responseCode = "200", description = "Orders returned")
+    public List<OrderEntity> all() {
+        return repository.findAll();
     }
 
     @GetMapping("/{id}")
-    @Operation(description = "Retrieves a specific order via the order's ID")
-    @ApiResponse(responseCode = "200", description = "Order found")
-    public ResponseEntity<OrderEntity> getOrderById(@PathVariable Long id) {
-        return orderRepository.findById(id)
-                .map(ResponseEntity::ok)
+    @Operation(summary = "Get an order")
+    @ApiResponse(responseCode = "200", description = "Order returned")
+    @ApiResponse(responseCode = "404", description = "Order not found")
+    public OrderEntity one(@PathVariable Long id) {
+        return repository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));
     }
 
-    @PostMapping("/add")
-    @Operation(description = "Adds a new order to the order repository")
-    @ApiResponse(responseCode = "200", description = "Order added")
-    public OrderEntity addOrder(@RequestBody OrderEntity order) {
-        return orderRepository.save(order);
+    @PostMapping
+    @Operation(summary = "Create an order")
+    @ApiResponse(responseCode = "200", description = "Order created")
+    public OrderEntity create(@RequestBody OrderEntity order) {
+        return repository.save(order);
     }
 
     @PutMapping("/{id}")
-    @Operation(description = "Updates an existing order with new information")
-    @ApiResponse(responseCode = "200", description = "Order updated")
-    public ResponseEntity<OrderEntity> updateOrder(
-            @PathVariable Long id,
-            @RequestBody OrderEntity updatedOrder) {
-
-        return orderRepository.findById(id)
-                .map(order -> {
-                    order.setOrderDate(updatedOrder.getOrderDate());
-                    order.setTotalAmount(updatedOrder.getTotalAmount());
-                    return ResponseEntity.ok(orderRepository.save(order));
-                })
+    @Operation(summary = "Replace an order")
+    @ApiResponse(responseCode = "200", description = "Order replaced")
+    @ApiResponse(responseCode = "404", description = "Order not found")
+    public OrderEntity replace(@RequestBody OrderEntity replacement, @PathVariable Long id) {
+        OrderEntity order = repository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));
+        order.setTotalAmount(replacement.getTotalAmount());
+        order.setOrderDate(replacement.getOrderDate());
+        order.setProducts(replacement.getProducts());
+        return repository.save(order);
     }
 
     @DeleteMapping("/{id}")
-    @Operation(description = "Deletes a specific order via the order's ID")
+    @Operation(summary = "Delete an order")
     @ApiResponse(responseCode = "200", description = "Order deleted")
-    public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
-        if (!orderRepository.existsById(id)) {
+    @ApiResponse(responseCode = "404", description = "Order not found")
+    public void delete(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
             throw new OrderNotFoundException(id);
         }
-
-        orderRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        repository.deleteById(id);
     }
 }

@@ -1,11 +1,11 @@
 package csd230.lab1.entities;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import csd230.lab1.pojos.SaleableItem;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
-
 @Entity
 @Table(name = "products")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -14,32 +14,26 @@ public abstract class ProductEntity implements Serializable, SaleableItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "price")
     private Double price;
-
-    @JsonIgnore //added to stop the infinite recursion
     @ManyToMany(mappedBy = "products")
     private Set<CartEntity> carts = new HashSet<>();
-
-    public Set<CartEntity> getCarts() {
-        return carts;
-    }
-
-    public void setCarts(Set<CartEntity> carts) {
-        this.carts = carts;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     @JsonIgnore
-    public String getProductType() {
-        return this.getClass().getSimpleName();
+    public Set<CartEntity> getCarts() { return carts; }
+    public void setCarts(Set<CartEntity> carts) { this.carts = carts; }
+
+    @ManyToMany(mappedBy = "products")
+    private Set<OrderEntity> orders = new HashSet<>();
+    @JsonIgnore
+    public Set<OrderEntity> getOrders() { return orders; }
+    public void setOrders(Set<OrderEntity> orders) { this.orders = orders; }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    @Override
+    public String toString() {
+        return "ProductEntity{" +
+                "id=" + id +
+                "} : "+super.toString();
     }
 
     @Override
@@ -51,9 +45,8 @@ public abstract class ProductEntity implements Serializable, SaleableItem {
         this.price = price;
     }
 
-    @Override
-    public String toString() {
-        return "ProductEntity{id=" + id + "} : " + super.toString();
+    public String getProductType() {
+        return this.getClass().getSimpleName();
     }
 
 }

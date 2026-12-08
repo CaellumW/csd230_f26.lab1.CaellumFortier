@@ -2,72 +2,67 @@ package csd230.lab1.controllers;
 
 import csd230.lab1.entities.TicketEntity;
 import csd230.lab1.repositories.TicketEntityRepository;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+@Tag(name = "Tickets", description = "JSON API for managing tickets")
 @RestController
 @RequestMapping("/api/rest/tickets")
-@Tag(name = "Tickets", description = "Operations for managing tickets! =)")
 public class TicketRestController {
-    @Autowired
-    private TicketEntityRepository ticketRepo;
+    private final TicketEntityRepository repository;
+
+    public TicketRestController(TicketEntityRepository repository) {
+        this.repository = repository;
+    }
 
     @GetMapping
-    @Operation(description = "Retrieves all tickets")
-    @ApiResponse(responseCode = "200", description = "All tickets found")
-    public List<TicketEntity> getAllTickets() {
-        return ticketRepo.findAll();
+    @Operation(summary = "List tickets")
+    @ApiResponse(responseCode = "200", description = "Tickets returned")
+    public List<TicketEntity> all() {
+        return repository.findAll();
     }
 
     @GetMapping("/{id}")
-    @Operation(description = "Retrieves a specific ticket by its ID")
-    @ApiResponse(responseCode = "200", description = "Ticket found")
-    public ResponseEntity<TicketEntity> getTicketById(@PathVariable Long id) {
-        return ticketRepo.findById(id)
-                .map(ResponseEntity::ok)
-                .orElseThrow(() -> new TicketNotFoundException(id));
+    @Operation(summary = "Get a ticket")
+    @ApiResponse(responseCode = "200", description = "Ticket returned")
+    @ApiResponse(responseCode = "404", description = "Ticket not found")
+    public TicketEntity one(@PathVariable Long id) {
+        return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
     }
 
-    @PostMapping("/add")
-    @Operation(description = "Adds a new ticket to the ticket repository")
-    @ApiResponse(responseCode = "200", description = "Ticket added to the repository")
-    public TicketEntity addTicket(@RequestBody TicketEntity ticket) {
-        return ticketRepo.save(ticket);
+    @PostMapping
+    @Operation(summary = "Create a ticket")
+    @ApiResponse(responseCode = "200", description = "Ticket created")
+    public TicketEntity create(@RequestBody TicketEntity ticket) {
+        return repository.save(ticket);
     }
 
     @PutMapping("/{id}")
-    @Operation(description = "Updates an existing ticket with new information")
-    @ApiResponse(responseCode = "200", description = "Ticket updated")
-    public ResponseEntity<TicketEntity> updateTicket(
-            @PathVariable Long id,
-            @RequestBody TicketEntity updatedTicket) {
-
-        return ticketRepo.findById(id)
+    @Operation(summary = "Replace a ticket", description = "Replaces a ticket, creating it if the ID does not exist")
+    @ApiResponse(responseCode = "200", description = "Ticket replaced or created")
+    public TicketEntity replace(@RequestBody TicketEntity replacement, @PathVariable Long id) {
+        replacement.setId(id);
+        return repository.findById(id)
                 .map(ticket -> {
-                    ticket.setDescription(updatedTicket.getDescription());
-                    ticket.setPrice(updatedTicket.getPrice());
-                    return ResponseEntity.ok(ticketRepo.save(ticket));
+                    ticket.setDescription(replacement.getDescription());
+                    ticket.setPrice(replacement.getPrice());
+                    return repository.save(ticket);
                 })
-                .orElseThrow(() -> new TicketNotFoundException(id));
+                .orElseGet(() -> repository.save(replacement));
     }
 
     @DeleteMapping("/{id}")
-    @Operation(description = "Deletes a specific ticket by its ID")
+    @Operation(summary = "Delete a ticket")
     @ApiResponse(responseCode = "200", description = "Ticket deleted")
-    public ResponseEntity<Void> deleteTicket(@PathVariable Long id) {
-        if (!ticketRepo.existsById(id)) {
+    @ApiResponse(responseCode = "404", description = "Ticket not found")
+    public void delete(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
             throw new TicketNotFoundException(id);
         }
-
-        ticketRepo.deleteById(id);
-        return ResponseEntity.noContent().build();
+        repository.deleteById(id);
     }
-
 }
