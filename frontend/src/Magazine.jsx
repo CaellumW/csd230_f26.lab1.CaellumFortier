@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 export default function Magazine({ magazine, onDelete, onUpdate, onAddToCart, cartPending, canManage }) {
     const [isEditing, setIsEditing] = useState(false);
-    const [draft, setDraft] = useState({ title, price, copies, orderQty, currentIssue });
+    const [draft, setDraft] = useState(magazine);
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
 

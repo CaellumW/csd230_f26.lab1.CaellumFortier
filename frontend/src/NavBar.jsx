@@ -1,15 +1,15 @@
-import {Link, Route, useNavigate} from 'react-router';
+import {Link, useNavigate} from 'react-router';
 import useAuth from './useAuth.js';
-import DisplayCart from "./DisplayCart.jsx";
-import {useState} from "react";
+// import DisplayCart from "./DisplayCart.jsx";
+// import {useState} from "react";
 
-export default function NavBar({ cartCount }) {
-    const { logout, isAdmin } = useAuth();
+export function NavBar({cartCount}) {
+    const {logout, isAdmin} = useAuth();
     const navigate = useNavigate();
-    const [cart] = useState(null);
-    const [cartLoading] = useState(true);
-    const [cartError] = useState('');
-    const [cartPending] = useState(false);
+    // const [cart] = useState(null);
+    // const [cartLoading] = useState(true);
+    // const [cartError] = useState('');
+    // const [cartPending] = useState(false);
 
     return <nav>
         <Link to="/">Home</Link>
@@ -21,6 +21,10 @@ export default function NavBar({ cartCount }) {
         <Link to="/buildergels">Builder Gel Polishes</Link>
         {isAdmin && <Link to="/addbuildergel">Add builder gel</Link>}
         <Link to="/cart">Cart ({cartCount})</Link>
-        <button onClick={() => { logout(); navigate('/login', { replace: true }); }}>Logout</button>
+        <button onClick={() => {
+            logout();
+            navigate('/login', {replace: true});
+        }}>Logout
+        </button>
     </nav>;
 }

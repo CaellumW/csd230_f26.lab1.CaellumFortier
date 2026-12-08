@@ -5,7 +5,7 @@ import AddColourGelForm from './GelColourForm.jsx';
 import api from './api.js';
 import { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate } from 'react-router';
-import NavBar from './NavBar.jsx';
+import {NavBar} from './NavBar.jsx';
 import Home from './Home.jsx';
 import MagazineList from './MagazineList.jsx';
 import AddBookForm from './AddBookForm.jsx';

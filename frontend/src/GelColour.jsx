@@ -18,7 +18,7 @@ export default function GelColour({ gelcolour, onDelete, onUpdate, onAddToCart, 
     async function handleSave(event) {
         event.preventDefault(); setError(''); setSaving(true);
         try {
-            await onUpdate(id, {...draft, price: Number(draft.price), stock: Number(draft.stock) });
+            await onUpdate(gelcolour.id, {...draft, price: Number(draft.price), stock: Number(draft.stock) });
             setIsEditing(false);
         } catch (err) { setError(err.message); }
         finally { setSaving(false); }
